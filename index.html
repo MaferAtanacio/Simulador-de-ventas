@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RunBoost — Simulación de Anuncios Pagados</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0F0F0F;
+  --card: #161616;
+  --card2: #1c1c1c;
+  --border: #272727;
+  --green: #C7F000;
+  --green-glow: rgba(199,240,0,0.15);
+  --green-dim: rgba(199,240,0,0.08);
+  --white: #ffffff;
+  --grey: #777;
+  --grey2: #444;
+  --red: #ff4545;
+  --yellow: #FFD600;
+  --blue: #4A90E2;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+}
+
+/* ─── HERO ─── */
+.hero {
+  background: linear-gradient(160deg, #0a1a00 0%, #0F0F0F 55%);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 32px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: -80px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(199,240,0,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner { max-width: 1080px; margin: 0 auto; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--green-dim);
+  border: 1px solid rgba(199,240,0,0.25);
+  color: var(--green);
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 100px;
+  margin-bottom: 20px;
+}
+.hero-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.hero h1 em { color: var(--green); font-style: normal; }
+.hero p { color: var(--grey); font-size: 14px; max-width: 500px; line-height: 1.6; }
+
+/* ─── WRAP ─── */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 60px; }
+
+/* ─── SECTION HEADER ─── */
+.sec-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--green);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.sec-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sec-line { flex:1; height:1px; background: var(--border); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+.card-green {
+  background: linear-gradient(135deg, #111f00 0%, #161616 100%);
+  border-color: rgba(199,240,0,0.3);
+}
+
+/* ─── GRID LAYOUTS ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+@media(max-width:700px){
+  .grid-2,.grid-3,.grid-4{ grid-template-columns:1fr; }
+}
+@media(max-width:900px){
+  .grid-3{ grid-template-columns: 1fr 1fr; }
+  .grid-4{ grid-template-columns: 1fr 1fr; }
+}
+
+.mb-32 { margin-bottom: 32px; }
+.mb-24 { margin-bottom: 24px; }
+.mb-16 { margin-bottom: 16px; }
+
+/* ─── PLATFORM CARD ─── */
+.platform-hero {
+  display: grid; grid-template-columns: 1fr 280px;
+  gap: 24px; margin-bottom: 32px;
+}
+@media(max-width:700px){ .platform-hero{ grid-template-columns:1fr; } }
+
+.platform-badge {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.ig-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.platform-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.platform-sub { font-size: 12px; color: var(--grey); }
+
+.why-list { list-style: none; }
+.why-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: #bbb; line-height: 1.5;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.why-list li:last-child { border-bottom: none; }
+.why-list li::before {
+  content: '→';
+  color: var(--green); font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* ─── STAT BOX ─── */
+.stat-box { text-align: center; padding: 20px 12px; }
+.stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 40px; font-weight: 900;
+  color: var(--green); line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-label { font-size: 11px; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ─── AUDIENCE ─── */
+.audience-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; }
+
+.audience-item {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+.audience-icon { font-size: 22px; margin-bottom: 8px; }
+.audience-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--grey); margin-bottom: 4px; }
+.audience-value { font-size: 14px; font-weight: 600; color: var(--white); line-height: 1.4; }
+
+/* ─── INTEREST TAGS ─── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 12px; color: #ccc;
+  transition: all 0.2s;
+}
+.tag.active {
+  background: var(--green-dim);
+  border-color: rgba(199,240,0,0.4);
+  color: var(--green);
+}
+
+/* ─── BUDGET TABLE ─── */
+.budget-table { width: 100%; border-collapse: collapse; }
+.budget-table th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--grey); font-weight: 600;
+  padding: 10px 16px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.budget-table td {
+  padding: 14px 16px;
+  font-size: 13px; color: #ccc;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.budget-table tr:last-child td { border-bottom: none; }
+.budget-table tr:hover td { background: rgba(255,255,255,0.02); }
+.td-label { font-weight: 600; color: var(--white); font-size: 14px; }
+.td-green { color: var(--green); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; }
+.td-grey { color: var(--grey); font-size: 12px; }
+
+/* ─── METRIC CARDS ─── */
+.metric-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.metric-card.highlight {
+  background: linear-gradient(135deg, #111f00, #161616);
+  border-color: rgba(199,240,0,0.35);
+}
+.metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--grey); margin-bottom: 6px; }
+.metric-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px; font-weight: 900;
+  line-height: 1; margin-bottom: 4px;
+}
+.metric-val.g { color: var(--green); }
+.metric-val.w { color: var(--white); }
+.metric-val.y { color: var(--yellow); }
+.metric-val.r { color: var(--red); }
+.metric-sub { font-size: 11px; color: var(--grey); }
+
+/* ─── GLOSSARY ─── */
+.gloss-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.gloss-item:last-child { border-bottom: none; }
+.gloss-term {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--green); text-transform: uppercase;
+  letter-spacing: 0.5px; margin-bottom: 4px;
+}
+.gloss-formula {
+  display: inline-block;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px; color: #bbb;
+  margin-bottom: 8px;
+}
+.gloss-def { font-size: 13px; color: #aaa; line-height: 1.6; }
+.gloss-example {
+  margin-top: 8px;
+  background: var(--green-dim);
+  border-left: 3px solid var(--green);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 12px; color: #ccc;
+}
+.gloss-example strong { color: var(--green); }
+
+/* ─── FUNNEL ─── */
+.funnel-wrap { display: flex; flex-direction: column; gap: 8px; }
+.funnel-row { display: flex; align-items: center; gap: 12px; }
+.funnel-name { font-size: 11px; color: var(--grey); width: 100px; flex-shrink:0; text-transform: uppercase; letter-spacing: 1px; }
+.funnel-bar-outer { flex:1; height: 36px; background: var(--border); border-radius: 6px; overflow: hidden; position: relative; }
+.funnel-bar-inner {
+  height: 100%;
+  border-radius: 6px;
+  display: flex; align-items: center; padding-left: 12px;
+  font-size: 11px; font-weight: 600; color: #000;
+  transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+.funnel-count { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; color:var(--green); width:70px; text-align:right; }
+
+/* ─── AD PREVIEW ─── */
+.ad-preview-wrap { display: flex; justify-content: center; }
+.phone {
+  width: 220px;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  border-radius: 36px;
+  padding: 14px;
+}
+.phone-screen {
+  background: #f5f5f5;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 9/16;
+  display: flex; flex-direction: column;
+}
+.ig-header {
+  background: white;
+  padding: 8px 10px;
+  display: flex; align-items: center; gap: 7px;
+  border-bottom: 1px solid #eee;
+}
+.ig-avatar {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg,#C7F000,#2a4a00);
+  border-radius: 50%; flex-shrink:0;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 8px; font-weight:900; color:#000;
+}
+.ig-name-box .name { font-size: 8px; font-weight: 700; color: #111; }
+.ig-name-box .spon { font-size: 6px; color: #999; }
+.ig-body {
+  flex:1;
+  background: linear-gradient(160deg,#091500,#1a2e00,#0F0F0F);
+  display: flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap: 6px; padding: 16px 12px;
+}
+.ig-chip {
+  background: var(--green); color: #000;
+  font-size: 6px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 2px 8px; border-radius: 100px;
+}
+.ig-emoji { font-size: 38px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+.ig-headline { font-family:'Barlow Condensed',sans-serif; font-size: 11px; font-weight:900; color:white; text-align:center; line-height:1.2; text-transform:uppercase; }
+.ig-sub { font-size: 6px; color: rgba(255,255,255,0.5); text-align:center; line-height:1.4; }
+.ig-footer {
+  background: white; padding: 7px 10px;
+  display: flex; justify-content:space-between; align-items:center;
+}
+.ig-footer .site { font-size: 7px; font-weight:700; color:#111; }
+.ig-footer .sub { font-size: 5px; color:#888; }
+.ig-btn {
+  background: #1877F2; color:white;
+  font-size: 6px; font-weight:700;
+  padding: 4px 10px; border-radius: 5px;
+}
+
+/* ─── COPY BLOCK ─── */
+.copy-block {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+  margin-bottom: 10px;
+}
+.copy-type {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--green); font-weight: 700; margin-bottom: 6px;
+}
+.copy-text { font-size: 13px; color: #ccc; line-height: 1.5; }
+.copy-cta { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 6px; }
+
+/* ─── DIAGNOSIS ─── */
+.diag-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px; border-radius: 10px; margin-bottom: 8px;
+  font-size: 13px; line-height: 1.5;
+}
+.diag-item.ok { background: rgba(199,240,0,0.06); border: 1px solid rgba(199,240,0,0.15); }
+.diag-item.warn { background: rgba(255,214,0,0.06); border: 1px solid rgba(255,214,0,0.15); }
+.diag-item.bad { background: rgba(255,69,69,0.06); border: 1px solid rgba(255,69,69,0.15); }
+.diag-icon { font-size: 18px; flex-shrink:0; }
+
+/* ─── ROI SUMMARY ─── */
+.roi-row {
+  display: flex; justify-content:space-between; align-items:center;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.roi-row:last-child { border-bottom: none; }
+.roi-row-label { font-size: 13px; color: var(--grey); }
+.roi-row-val { font-family:'Barlow Condensed',sans-serif; font-size: 22px; font-weight: 800; }
+
+/* ─── INTERACTIVE SLIDER SECTION ─── */
+.slider-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+  margin-bottom: 32px;
+}
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width:600px){ .slider-grid{ grid-template-columns:1fr; } }
+
+.slider-item { margin-bottom: 16px; }
+.slider-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.slider-name { font-size: 11px; text-transform:uppercase; letter-spacing:1.5px; color: var(--grey); }
+.slider-val { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; color:var(--green); }
+
+input[type=range] {
+  width:100%; height:4px; appearance:none;
+  background: var(--border); border-radius:4px; outline:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance:none; width:18px; height:18px;
+  background:var(--green); border-radius:50%;
+  cursor:pointer; transition:transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{ transform:scale(1.3); }
+.range-ends { display:flex; justify-content:space-between; font-size:10px; color:var(--grey2); margin-top:4px; }
+
+/* ─── RESULTS GRID ─── */
+.results-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:24px; }
+
+/* ─── DIVIDER ─── */
+.divider { height:1px; background: var(--border); margin: 40px 0; }
+
+/* scroll animation */
+.fade-in { opacity:0; transform:translateY(20px); animation: fadein 0.5s ease forwards; }
+@keyframes fadein { to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Paso 06 · Medios de Pagos Digitales · 2026</div>
+    <h1>Simulación de<br><em>Anuncios Pagados</em></h1>
+    <p>Campaña Meta Ads para RunBoost — Caja fit mensual dirigida a jóvenes activos de Puebla, 18–30 años, clase media-alta.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ─── 01 PLATAFORMA ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Plataforma elegida</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="platform-hero mb-32">
+    <div class="card">
+      <div class="platform-badge">
+        <div class="ig-icon">📸</div>
+        <div>
+          <div class="platform-name">Meta Ads — Instagram</div>
+          <div class="platform-sub">Facebook Ads Manager · Campaña de Conversiones</div>
+        </div>
+      </div>
+      <ul class="why-list">
+        <li>Instagram es la red #1 entre Gen Z (18–24) y #2 entre Millennials según IAB Spain — exactamente el rango de RunBoost.</li>
+        <li>9 de cada 10 usuarios siguen al menos una empresa en Instagram, lo que la convierte en canal directo de ventas.</li>
+        <li>El formato Reels es ideal para mostrar el unboxing de la caja, que es el contenido con mayor potencial viral de RunBoost.</li>
+        <li>Meta Ads permite segmentar por intereses fitness, running, Hyrox y crossfit — el nicho exacto de Puebla urbana.</li>
+        <li>Integración directa con el sitio Wix de RunBoost mediante el Meta Pixel para rastrear conversiones reales.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card card-green" style="margin-bottom:12px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--grey);margin-bottom:12px;">Meta Ads Manager: ¿cómo funciona?</div>
+        <div style="font-size:12px;color:#bbb;line-height:1.7;">
+          Meta Ads Manager es la herramienta con la que se crean, gestionan y miden los anuncios en Instagram y Facebook. Funciona en 3 niveles:<br><br>
+          <strong style="color:var(--white)">1. Campaña</strong> — Defines el objetivo (conversiones).<br>
+          <strong style="color:var(--white)">2. Conjunto de anuncios</strong> — Defines audiencia, presupuesto, duración y ubicación.<br>
+          <strong style="color:var(--white)">3. Anuncio</strong> — El creativo: video, imagen o carrusel con copy y CTA.
+        </div>
+      </div>
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:0;overflow:hidden;">
+        <div class="stat-box" style="background:var(--card2);border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+          <div class="stat-num">2B+</div>
+          <div class="stat-label">usuarios activos Instagram</div>
+        </div>
+        <div class="stat-box" style="background:var(--card2);border-bottom:1px solid var(--border);">
+          <div class="stat-num">90%</div>
+          <div class="stat-label">siguen al menos 1 marca</div>
+        </div>
+        <div class="stat-box" style="background:var(--card2);border-right:1px solid var(--border);">
+          <div class="stat-num">#1</div>
+          <div class="stat-label">preferida Gen Z México</div>
+        </div>
+        <div class="stat-box" style="background:var(--card2);">
+          <div class="stat-num">4.2x</div>
+          <div class="stat-label">más engagement que FB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 02 PÚBLICO OBJETIVO ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Público Objetivo</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="audience-grid mb-24">
+    <div class="audience-item">
+      <div class="audience-icon">🎯</div>
+      <div class="audience-label">Edad</div>
+      <div class="audience-value">18 – 30 años<br><span style="font-size:12px;color:var(--grey)">Gen Z + Millennials tempranos</span></div>
+    </div>
+    <div class="audience-item">
+      <div class="audience-icon">📍</div>
+      <div class="audience-label">Ubicación</div>
+      <div class="audience-value">Puebla de Zaragoza<br><span style="font-size:12px;color:var(--grey)">Radio 15km — Angelópolis, La Vista, Cholula, San Andrés</span></div>
+    </div>
+    <div class="audience-item">
+      <div class="audience-icon">💰</div>
+      <div class="audience-label">Nivel socioeconómico</div>
+      <div class="audience-value">Clase media-alta<br><span style="font-size:12px;color:var(--grey)">Universitarios, profesionistas, emprendedores</span></div>
+    </div>
+    <div class="audience-item">
+      <div class="audience-icon">🏃</div>
+      <div class="audience-label">Comportamiento</div>
+      <div class="audience-value">Compradores online activos<br><span style="font-size:12px;color:var(--grey)">Interactúan con contenido fitness frecuentemente</span></div>
+    </div>
+    <div class="audience-item">
+      <div class="audience-icon">📱</div>
+      <div class="audience-label">Género</div>
+      <div class="audience-value">Todos<br><span style="font-size:12px;color:var(--grey)">Sin restricción — fitness es universal en el target</span></div>
+    </div>
+    <div class="audience-item">
+      <div class="audience-icon">✨</div>
+      <div class="audience-label">Perfil psicográfico</div>
+      <div class="audience-value">Aspiracional, curioso<br><span style="font-size:12px;color:var(--grey)">Busca sentido de pertenencia y probar cosas nuevas</span></div>
+    </div>
+  </div>
+
+  <div class="card mb-32">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--grey);margin-bottom:14px;">Segmentación por intereses fitness en Puebla</div>
+    <div class="tags">
+      <span class="tag active">Running 🏃</span>
+      <span class="tag active">Hyrox</span>
+      <span class="tag active">CrossFit</span>
+      <span class="tag active">Entrenamiento funcional</span>
+      <span class="tag active">Indoor cycling</span>
+      <span class="tag active">Suplementos deportivos</span>
+      <span class="tag active">Nutrición fitness</span>
+      <span class="tag active">Gym lifestyle</span>
+      <span class="tag">GNC</span>
+      <span class="tag">MyProtein</span>
+      <span class="tag">Cajas de suscripción</span>
+      <span class="tag">Wellness</span>
+      <span class="tag">Under Armour</span>
+      <span class="tag">Nike Running</span>
+      <span class="tag active">Yoga / Pilates</span>
+      <span class="tag">Proteína whey</span>
+      <span class="tag active">BCAA</span>
+      <span class="tag">Estilo de vida saludable</span>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--grey);">★ Las etiquetas verdes son los intereses primarios más relevantes para RunBoost en Puebla.</div>
+  </div>
+
+  <!-- ─── 03 CONFIGURACIÓN CAMPAÑA ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Configuración de la Campaña</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="card mb-32" style="padding:0;overflow:hidden;">
+    <table class="budget-table">
+      <thead>
+        <tr>
+          <th>Parámetro</th>
+          <th>Valor definido</th>
+          <th>Justificación para RunBoost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-label">Objetivo de campaña</td>
+          <td class="td-green">Conversiones</td>
+          <td class="td-grey">Meta el algoritmo de Meta a buscar personas con alta probabilidad de suscribirse, no solo de ver el anuncio.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Presupuesto diario</td>
+          <td class="td-green">$150 MXN/día</td>
+          <td class="td-grey">Mínimo recomendado para campañas de conversión en México. Por debajo de $100 MXN el algoritmo no tiene suficientes datos para optimizar.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Duración</td>
+          <td class="td-green">30 días</td>
+          <td class="td-grey">Coincide con el objetivo SMART de 30 suscriptores en el primer mes de lanzamiento de RunBoost (marzo 2026).</td>
+        </tr>
+        <tr>
+          <td class="td-label">Inversión total</td>
+          <td class="td-green">$4,500 MXN</td>
+          <td class="td-grey">$150 × 30 días. Presupuesto de lanzamiento accesible para validar el modelo de suscripción mensual.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Formato del anuncio</td>
+          <td class="td-green">Reels (15–30 seg)</td>
+          <td class="td-grey">El unboxing de la caja RunBoost funciona naturalmente en video. El formato Reels tiene el mayor alcance orgánico de Instagram en 2026.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Horario de publicación</td>
+          <td class="td-green">8:00 – 10:00 PM</td>
+          <td class="td-grey">Según Metricool, es el horario de mayor interacción. Miércoles, sábados y domingos son los días de mayor engagement en Instagram.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Ubicación del anuncio</td>
+          <td class="td-green">Instagram Feed + Reels + Stories</td>
+          <td class="td-grey">Los 3 formatos más consumidos por el target 18–30 en Puebla. El Reel aparece en el tab de exploración y puede llegar a no-seguidores.</td>
+        </tr>
+        <tr>
+          <td class="td-label">Medios de pago en sitio</td>
+          <td class="td-green">Apple Pay + PayPal + Tarjeta</td>
+          <td class="td-grey">La combinación cubre a quienes buscan velocidad (Apple Pay), seguridad (PayPal) y método tradicional (tarjeta con MSI).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── 04 GLOSARIO ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Métricas clave: CPC, CTR y Tasa de Conversión</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid-3 mb-32">
+    <div class="card">
+      <div class="gloss-item" style="border:none;padding:0;">
+        <div class="gloss-term">CTR</div>
+        <div class="gloss-formula">Clics ÷ Impresiones × 100</div>
+        <div class="gloss-def">Click Through Rate. El % de personas que vieron el anuncio y hicieron clic. Mide si el creativo conecta con la audiencia.</div>
+        <div class="gloss-example">
+          <strong>RunBoost:</strong> Si el Reel llega a 10,000 personas y 200 hacen clic → CTR = 2% ✓<br>
+          Benchmark México fitness: 1.5%–3%
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="gloss-item" style="border:none;padding:0;">
+        <div class="gloss-term">CPC</div>
+        <div class="gloss-formula">Inversión total ÷ Total de clics</div>
+        <div class="gloss-def">Costo Por Clic. Cuánto cuesta cada visita al sitio Wix de RunBoost. Depende del CTR y la competencia del nicho.</div>
+        <div class="gloss-example">
+          <strong>RunBoost:</strong> Con $150/día y 30 clics diarios → CPC = $5 MXN<br>
+          Benchmark México fitness: $3–$8 MXN
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="gloss-item" style="border:none;padding:0;">
+        <div class="gloss-term">Conversión</div>
+        <div class="gloss-formula">Suscripciones ÷ Clics × 100</div>
+        <div class="gloss-def">% de visitantes al sitio que realmente se suscriben. Depende de la experiencia de checkout y los medios de pago disponibles.</div>
+        <div class="gloss-example">
+          <strong>RunBoost:</strong> De 30 visitas diarias, si 1 suscribe → Tasa = 3.3%<br>
+          Meta: 30 suscriptores en 30 días = 1/día
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 05 SIMULACIÓN INTERACTIVA ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">05</span>
+    <span class="sec-title">Simulación de Resultados (interactiva)</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="slider-section mb-32">
+    <div style="font-size:12px;color:var(--grey);margin-bottom:20px;">Ajusta los parámetros y observa los resultados proyectados en tiempo real para RunBoost.</div>
+
+    <div class="slider-grid">
+      <div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">Presupuesto diario</span>
+            <span class="slider-val" id="v-budget">$150 MXN</span>
+          </div>
+          <input type="range" id="s-budget" min="100" max="500" step="50" value="150">
+          <div class="range-ends"><span>$100</span><span>$500</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">Duración</span>
+            <span class="slider-val" id="v-days">30 días</span>
+          </div>
+          <input type="range" id="s-days" min="7" max="30" step="1" value="30">
+          <div class="range-ends"><span>7 días</span><span>30 días</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">CTR estimado</span>
+            <span class="slider-val" id="v-ctr">2.0%</span>
+          </div>
+          <input type="range" id="s-ctr" min="0.5" max="5" step="0.1" value="2">
+          <div class="range-ends"><span>0.5%</span><span>5%</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">Tasa de conversión</span>
+            <span class="slider-val" id="v-cvr">2.0%</span>
+          </div>
+          <input type="range" id="s-cvr" min="0.5" max="5" step="0.1" value="2">
+          <div class="range-ends"><span>0.5%</span><span>5%</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">Precio de la caja</span>
+            <span class="slider-val" id="v-price">$499 MXN</span>
+          </div>
+          <input type="range" id="s-price" min="299" max="699" step="50" value="499">
+          <div class="range-ends"><span>$299</span><span>$699</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">Retención promedio</span>
+            <span class="slider-val" id="v-ret">3 meses</span>
+          </div>
+          <input type="range" id="s-ret" min="1" max="6" step="1" value="3">
+          <div class="range-ends"><span>1 mes</span><span>6 meses</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="metric-card">
+        <div class="metric-label">Inversión total</div>
+        <div class="metric-val w" id="r-total">$4,500</div>
+        <div class="metric-sub">MXN</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Alcance en Puebla</div>
+        <div class="metric-val w" id="r-reach">90,000</div>
+        <div class="metric-sub">personas</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Clics al sitio Wix</div>
+        <div class="metric-val w" id="r-clicks">900</div>
+        <div class="metric-sub">visitas totales</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">Suscriptores nuevos</div>
+        <div class="metric-val g" id="r-subs">18</div>
+        <div class="metric-sub">meta: 30</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">CPC</div>
+        <div class="metric-val w" id="r-cpc">$5.00</div>
+        <div class="metric-sub">MXN por clic</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">CPA</div>
+        <div class="metric-val y" id="r-cpa">$250</div>
+        <div class="metric-sub">MXN por suscriptor</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ingresos mes 1</div>
+        <div class="metric-val w" id="r-m1">$8,982</div>
+        <div class="metric-sub">MXN</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">ROI total</div>
+        <div class="metric-val g" id="r-roi">+499%</div>
+        <div class="metric-sub" id="r-roi-sub">a 3 meses retención</div>
+      </div>
+    </div>
+
+    <!-- Diagnosis -->
+    <div style="margin-top:20px;" id="diag-wrap"></div>
+  </div>
+
+  <!-- ─── 06 EMBUDO DE CONVERSIÓN ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">06</span>
+    <span class="sec-title">Embudo de Conversión RunBoost</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid-2 mb-32">
+    <div class="card">
+      <div style="font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;">Flujo del anuncio → suscripción</div>
+      <div class="funnel-wrap">
+        <div class="funnel-row">
+          <div class="funnel-name">Impresiones</div>
+          <div class="funnel-bar-outer">
+            <div class="funnel-bar-inner" style="width:100%;background:linear-gradient(90deg,#C7F000,rgba(199,240,0,0.4))">
+              <span>Personas que ven el Reel en Puebla</span>
+            </div>
+          </div>
+          <div class="funnel-count" id="f-reach">90,000</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-name">Clics (CTR)</div>
+          <div class="funnel-bar-outer">
+            <div class="funnel-bar-inner" id="f-bar-c" style="width:40%;background:linear-gradient(90deg,rgba(199,240,0,0.8),rgba(199,240,0,0.3))">
+              <span id="f-ctr-lbl">2%</span>
+            </div>
+          </div>
+          <div class="funnel-count" id="f-clicks">900</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-name">Visita Wix</div>
+          <div class="funnel-bar-outer">
+            <div class="funnel-bar-inner" id="f-bar-v" style="width:35%;background:linear-gradient(90deg,rgba(199,240,0,0.6),rgba(199,240,0,0.2))">
+              <span>Llegan al sitio</span>
+            </div>
+          </div>
+          <div class="funnel-count" id="f-visits">810</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-name">Suscriben</div>
+          <div class="funnel-bar-outer">
+            <div class="funnel-bar-inner" id="f-bar-s" style="width:5%;background:var(--green)">
+              <span id="f-cvr-lbl">2%</span>
+            </div>
+          </div>
+          <div class="funnel-count" id="f-subs2">18</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AD PREVIEW -->
+    <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:1.5px;">Vista previa del anuncio</div>
+      <div class="ad-preview-wrap">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="ig-header">
+              <div class="ig-avatar">RB</div>
+              <div class="ig-name-box">
+                <div class="name">runboost.mx</div>
+                <div class="spon">Patrocinado · Reels</div>
+              </div>
+            </div>
+            <div class="ig-body">
+              <div class="ig-chip">🔥 Caja Fit · Puebla</div>
+              <div class="ig-emoji">📦</div>
+              <div class="ig-headline">Descubre lo que<br>viene este mes</div>
+              <div class="ig-sub">Suplementos en tendencia<br>directo a tu puerta cada mes</div>
+              <div style="background:rgba(199,240,0,0.1);border:1px solid rgba(199,240,0,0.3);border-radius:20px;padding:3px 10px;font-size:6px;color:#C7F000;">#RunBoost #FitPuebla #BoostYourEnergy</div>
+            </div>
+            <div class="ig-footer">
+              <div>
+                <div class="site">runboost.mx</div>
+                <div class="sub">Suscríbete este mes · Cancela cuando quieras</div>
+              </div>
+              <div class="ig-btn">Pedir ahora</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 07 COPY DEL ANUNCIO ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">07</span>
+    <span class="sec-title">Copy del anuncio — 3 versiones</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid-3 mb-32">
+    <div>
+      <div class="copy-block">
+        <div class="copy-type">Versión A · Descubrimiento</div>
+        <div class="copy-text">¿Cansado de siempre comprar lo mismo? 📦<br><br>Cada mes te traemos lo que está en tendencia en el mundo del fitness — sabores nuevos, marcas que no encuentras en GNC, productos que realmente vale la pena probar.<br><br>Sin compromiso. Sin contratos. Solo tu caja favorita cada mes.</div>
+        <div class="copy-cta">→ "Haz tu pedido hoy" · runboost.mx</div>
+      </div>
+      <div style="font-size:11px;color:var(--grey);padding:0 4px;">Para: Usuarios que no conocen RunBoost. Objetivo: curiosidad.</div>
+    </div>
+    <div>
+      <div class="copy-block">
+        <div class="copy-type">Versión B · Comunidad</div>
+        <div class="copy-text">Ser parte de RunBoost no es solo recibir suplementos. 🏃<br><br>Es saber qué está tomando la comunidad fit de Puebla antes que nadie. Es compartir el unboxing. Es descubrir algo nuevo cada mes.<br><br>¿Ya pediste tu caja de marzo?</div>
+        <div class="copy-cta">→ "Activa tu suscripción mensual" · runboost.mx</div>
+      </div>
+      <div style="font-size:11px;color:var(--grey);padding:0 4px;">Para: Usuarios que siguen cuentas fitness. Objetivo: pertenencia.</div>
+    </div>
+    <div>
+      <div class="copy-block">
+        <div class="copy-type">Versión C · Precio ancla</div>
+        <div class="copy-text">Los mismos productos que compras en GNC, en una sola caja, a mejor precio — y además cosas que no ibas a descubrir solo. 💪<br><br>BCAA, proteínas, energéticos, snacks fit y más. Todo curado para runners y atletas en Puebla.<br><br>Primera caja con precio especial de lanzamiento.</div>
+        <div class="copy-cta">→ "Recíbelo cada mes sin complicaciones" · runboost.mx</div>
+      </div>
+      <div style="font-size:11px;color:var(--grey);padding:0 4px;">Para: Usuarios que ya compran suplementos. Objetivo: ahorro.</div>
+    </div>
+  </div>
+
+  <!-- ─── 08 OBJETIVO SMART + META 30 SUBS ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">08</span>
+    <span class="sec-title">Relación con Objetivo SMART</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="card card-green mb-32">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--grey);margin-bottom:12px;">Objetivo SMART de RunBoost</div>
+        <div class="roi-row">
+          <div class="roi-row-label">Específico</div>
+          <div style="font-size:13px;color:#ccc;">Lanzar RunBoost como caja fit mensual</div>
+        </div>
+        <div class="roi-row">
+          <div class="roi-row-label">Medible</div>
+          <div style="font-size:13px;color:var(--green);font-weight:600;">30 suscriptores + 500 seguidores</div>
+        </div>
+        <div class="roi-row">
+          <div class="roi-row-label">Alcanzable</div>
+          <div style="font-size:13px;color:#ccc;">Orgánico + campaña pagada + promo</div>
+        </div>
+        <div class="roi-row">
+          <div class="roi-row-label">Relevante</div>
+          <div style="font-size:13px;color:#ccc;">Validar modelo de suscripción</div>
+        </div>
+        <div class="roi-row">
+          <div class="roi-row-label">Temporal</div>
+          <div style="font-size:13px;color:var(--green);font-weight:600;">30 días — Marzo 2026</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--grey);margin-bottom:12px;">¿Cómo llega la campaña a 30 suscriptores?</div>
+        <div style="font-size:13px;color:#bbb;line-height:1.8;">
+          <div>📢 <strong style="color:var(--white)">Campaña Meta Ads</strong> → 18–20 suscriptores</div>
+          <div>📲 <strong style="color:var(--white)">Contenido orgánico</strong> → 6–8 suscriptores</div>
+          <div>👥 <strong style="color:var(--white)">Referidos y CTAs Stories</strong> → 3–5 suscriptores</div>
+          <div style="margin-top:12px;padding:10px;background:rgba(0,0,0,0.3);border-radius:8px;border-left:3px solid var(--green);">
+            Total proyectado: <strong style="color:var(--green);font-size:16px;">27–33 suscriptores</strong><br>
+            <span style="font-size:11px;color:var(--grey);">En rango del objetivo SMART ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 09 ROI ─── -->
+  <div class="sec-header mb-16">
+    <span class="sec-num">09</span>
+    <span class="sec-title">Retorno sobre Inversión (ROI)</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid-2 mb-32">
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="budget-table">
+        <thead><tr><th>Concepto</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td class="td-label">Inversión publicitaria total</td><td class="td-green" id="roi-inv">$4,500 MXN</td></tr>
+          <tr><td class="td-label">Suscriptores nuevos</td><td class="td-green" id="roi-subs2">18</td></tr>
+          <tr><td class="td-label">Precio caja mensual</td><td class="td-green" id="roi-price2">$499 MXN</td></tr>
+          <tr><td class="td-label">Ingresos mes 1</td><td class="td-green" id="roi-m1b">$8,982 MXN</td></tr>
+          <tr><td class="td-label">Ingresos a 3 meses (retención)</td><td class="td-green" id="roi-m3">$26,946 MXN</td></tr>
+          <tr><td class="td-label">ROI a 3 meses</td><td class="td-green" id="roi-pct2">+499%</td></tr>
+          <tr><td class="td-label">Break-even (punto de equilibrio)</td><td class="td-green" id="roi-be">Mes 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;">Interpretación para RunBoost</div>
+      <div style="font-size:13px;color:#bbb;line-height:1.9;">
+        Con <strong style="color:var(--white)">$4,500 MXN</strong> de inversión en Meta Ads durante 30 días (mes de lanzamiento — marzo 2026), RunBoost puede alcanzar su objetivo de <strong style="color:var(--green)">18–20 suscriptores vía campaña pagada</strong>, complementando con orgánico para llegar a los 30.<br><br>
+        El CPA de ~$250 MXN por suscriptor se recupera en el primer mes si el precio de la caja es $499 MXN. A partir del segundo mes, cada suscriptor que se retiene genera ingreso puro sobre la inversión inicial.<br><br>
+        <div style="background:var(--green-dim);border:1px solid rgba(199,240,0,0.2);border-radius:8px;padding:12px;font-size:12px;">
+          📌 <strong style="color:var(--green)">Clave de la estrategia:</strong> El éxito no está solo en el primer mes, sino en retener al suscriptor 3+ meses. Eso es lo que hace que el ROI sea de +499% y no de +99%.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div style="font-size:11px;color:var(--grey);">RunBoost · Simulación Meta Ads · Medios de Pagos Digitales 2026 · Mafer, Ivanna, Diego, Ana, Ximena</div>
+    <div style="background:var(--green-dim);border:1px solid rgba(199,240,0,0.3);color:var(--green);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;padding:8px 20px;border-radius:100px;">BOOST YOUR ENERGY ↑</div>
+  </div>
+
+</div>
+
+<script>
+function fmt(n){ return Math.round(n).toLocaleString('es-MX'); }
+function money(n){ return '$'+fmt(n); }
+
+function calc(){
+  const budget = +document.getElementById('s-budget').value;
+  const days   = +document.getElementById('s-days').value;
+  const ctr    = +document.getElementById('s-ctr').value;
+  const cvr    = +document.getElementById('s-cvr').value;
+  const price  = +document.getElementById('s-price').value;
+  const ret    = +document.getElementById('s-ret').value;
+
+  // Update slider labels
+  document.getElementById('v-budget').textContent = money(budget)+' MXN';
+  document.getElementById('v-days').textContent   = days+' días';
+  document.getElementById('v-ctr').textContent    = ctr.toFixed(1)+'%';
+  document.getElementById('v-cvr').textContent    = cvr.toFixed(1)+'%';
+  document.getElementById('v-price').textContent  = money(price)+' MXN';
+  document.getElementById('v-ret').textContent    = ret+' '+(ret===1?'mes':'meses');
+
+  // Core math
+  const total   = budget * days;
+  const cpc     = Math.max(3, 8 / (ctr/2));
+  const clicks  = Math.round(total / cpc);
+  const reach   = Math.round(clicks / (ctr/100));
+  const visits  = Math.round(clicks * 0.9);
+  const subs    = Math.round(visits * (cvr/100));
+  const cpa     = subs > 0 ? total/subs : 0;
+  const m1      = subs * price;
+  const mTotal  = subs * price * ret;
+  const roi     = total > 0 ? ((mTotal - total)/total*100) : 0;
+  const be      = cpa < price ? 'Mes 1' : cpa < price*2 ? 'Mes 2' : 'Mes 3+';
+
+  // Results
+  document.getElementById('r-total').textContent  = money(total);
+  document.getElementById('r-reach').textContent  = fmt(reach);
+  document.getElementById('r-clicks').textContent = fmt(clicks);
+  document.getElementById('r-subs').textContent   = fmt(subs);
+  document.getElementById('r-cpc').textContent    = money(cpc);
+  document.getElementById('r-m1').textContent     = money(m1);
+
+  const cpaEl = document.getElementById('r-cpa');
+  cpaEl.textContent = money(cpa);
+  cpaEl.className = 'metric-val '+(cpa<price*0.6?'g':cpa<price?'y':'r');
+
+  const roiEl = document.getElementById('r-roi');
+  roiEl.textContent = (roi>=0?'+':'')+Math.round(roi)+'%';
+  roiEl.className = 'metric-val '+(roi>=200?'g':roi>=50?'y':'r');
+  document.getElementById('r-roi-sub').textContent = 'a '+ret+' '+(ret===1?'mes':'meses')+' retención';
+
+  // Funnel
+  document.getElementById('f-reach').textContent  = fmt(reach);
+  document.getElementById('f-clicks').textContent = fmt(clicks);
+  document.getElementById('f-visits').textContent = fmt(visits);
+  document.getElementById('f-subs2').textContent  = fmt(subs);
+  document.getElementById('f-ctr-lbl').textContent = ctr.toFixed(1)+'%';
+  document.getElementById('f-cvr-lbl').textContent = cvr.toFixed(1)+'%';
+
+  const cPct = Math.min(ctr*20, 90);
+  const sPct = Math.max(Math.min(ctr*cvr*2,80),3);
+  document.getElementById('f-bar-c').style.width = cPct+'%';
+  document.getElementById('f-bar-v').style.width = (cPct*0.9)+'%';
+  document.getElementById('f-bar-s').style.width = sPct+'%';
+
+  // ROI table
+  document.getElementById('roi-inv').textContent   = money(total)+' MXN';
+  document.getElementById('roi-subs2').textContent = fmt(subs);
+  document.getElementById('roi-price2').textContent= money(price)+' MXN';
+  document.getElementById('roi-m1b').textContent   = money(m1)+' MXN';
+  document.getElementById('roi-m3').textContent    = money(mTotal)+' MXN';
+  document.getElementById('roi-pct2').textContent  = (roi>=0?'+':'')+Math.round(roi)+'%';
+  document.getElementById('roi-be').textContent    = be;
+
+  // Diagnosis
+  const diags = [];
+  if(ctr < 1) diags.push({t:'bad',i:'🔴',txt:'CTR por debajo del 1% — el Reel de unboxing no está enganchando. Cambia el gancho de los primeros 3 segundos del video. Prueba abrir con la caja ya abierta en lugar de cerrada.'});
+  else if(ctr < 2) diags.push({t:'warn',i:'🟡',txt:'CTR entre 1–2% — aceptable para lanzamiento. Prueba diferentes miniaturas: una con el producto más llamativo de la caja vs. una con el momento de apertura.'});
+  else diags.push({t:'ok',i:'🟢',txt:'CTR de '+ctr.toFixed(1)+'% — el contenido de RunBoost está conectando con la audiencia fitness de Puebla. Mantén el formato Reels de unboxing.'});
+
+  if(cvr < 1) diags.push({t:'bad',i:'🔴',txt:'Conversión baja — revisa el sitio Wix: el botón de suscripción debe estar visible sin scroll. Agrega "Cancela cuando quieras" y "Envío a Puebla incluido" justo antes del pago.'});
+  else if(cvr < 2) diags.push({t:'warn',i:'🟡',txt:'Conversión en proceso. Activa Apple Pay y PayPal en el checkout de Wix — reducen la fricción especialmente en móvil, donde llega el 90% del tráfico de los anuncios.'});
+  else diags.push({t:'ok',i:'🟢',txt:'Tasa de conversión saludable. El checkout con Apple Pay + PayPal + tarjeta MSI está cubriendo los 3 perfiles de comprador del target RunBoost.'});
+
+  if(cpa > price) diags.push({t:'bad',i:'🔴',txt:'CPA mayor al precio de la caja — la campaña no es rentable en mes 1. Aumenta el CTR mejorando el creativo o sube la tasa de conversión con una oferta de lanzamiento.'});
+  else if(cpa > price*0.6) diags.push({t:'warn',i:'🟡',txt:'CPA de '+money(cpa)+' MXN — recuperable si el suscriptor se retiene 2+ meses. Activa la encuesta post-caja y el canal de WhatsApp de comunidad para aumentar retención.'});
+  else diags.push({t:'ok',i:'🟢',txt:'CPA de '+money(cpa)+' MXN — RunBoost recupera la inversión en el primer mes. Excelente relación para un negocio de suscripción.'});
+
+  if(subs < 10) diags.push({t:'warn',i:'🟡',txt:'Menos de 10 suscriptores proyectados vía ads. Combina con el contenido orgánico del calendario de Metricool (miércoles y fines de semana 8–10pm) y los CTAs de Stories para alcanzar el objetivo SMART de 30.'});
+  else if(subs >= 30) diags.push({t:'ok',i:'🟢',txt:'¡Objetivo SMART alcanzado! '+fmt(subs)+' suscriptores superan la meta de 30 del primer mes. Considera escalar el presupuesto en mes 2 hacia la segmentación Hyrox y CrossFit de Puebla.'});
+
+  document.getElementById('diag-wrap').innerHTML = diags.map(d=>
+    `<div class="diag-item ${d.t}"><span class="diag-icon">${d.i}</span><span>${d.txt}</span></div>`
+  ).join('');
+}
+
+['s-budget','s-days','s-ctr','s-cvr','s-price','s-ret'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calc);
+});
+calc();
+</script>
+</body>
+</html>
